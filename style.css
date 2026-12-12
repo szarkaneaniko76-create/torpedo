@@ -1,0 +1,558 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #070b14;
+  color: #f8fafc;
+  font-family: Arial, Helvetica, sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px;
+  gap: 10px;
+}
+
+.topbar {
+  width: 100%;
+  max-width: 1160px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: #111827;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  padding: 10px 16px;
+}
+
+.topbar h1 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pill {
+  background: #1e293b;
+  border: 1px solid #475569;
+  padding: 5px 11px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+button {
+  cursor: pointer;
+  background: #1e293b;
+  color: #f8fafc;
+  border: 1px solid #475569;
+  border-radius: 8px;
+  padding: 7px 12px;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+button:hover {
+  background: #334155;
+}
+
+button.primary {
+  background: #0284c7;
+  border-color: #38bdf8;
+}
+
+button.primary:hover {
+  background: #0369a1;
+}
+
+/* 16:9 arányú pálya */
+.stage {
+  position: relative;
+  width: 100%;
+  max-width: 1160px;
+  aspect-ratio: 16 / 9;
+  background: #050811;
+  border: 2px solid #334155;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+/* 1. RÉTEG: Háttér */
+.bg-layer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Fejlécek (A-G felül, 1-5 bal oldalon) */
+.headers-layer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.col-header {
+  position: absolute;
+  top: 0;
+  height: 6%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  font-weight: bold;
+  color: #f8fafc;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+  background: #0f172a;
+  border-bottom: 1px solid #475569;
+}
+
+.row-header {
+  position: absolute;
+  left: 0;
+  width: 5%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  font-weight: bold;
+  color: #f8fafc;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+  background: #0f172a;
+  border-right: 1px solid #475569;
+}
+
+.corner-header {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 5%;
+  height: 6%;
+  background: #0f172a;
+  border-right: 1px solid #475569;
+  border-bottom: 1px solid #475569;
+}
+
+/* Közös belső játékterület */
+.board-box {
+  position: absolute;
+  left: 5%;
+  top: 6%;
+  width: 95%;
+  height: 94%;
+}
+
+/* 2. RÉTEG: Hajók (a takarók ALATT) */
+#ships-layer {
+  z-index: 2;
+  pointer-events: none;
+}
+
+.ship-piece {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+}
+
+.ship-piece img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.ship-piece.sunk img {
+  filter: drop-shadow(0 0 12px #ef4444);
+}
+
+.missing-img-note {
+  font-size: 11px;
+  color: #fde68a;
+  background: #78350f;
+  border: 1px dashed #f59e0b;
+  padding: 3px 6px;
+  border-radius: 4px;
+  text-align: center;
+}
+
+/* 3. RÉTEG: Takaró kártyák (100% TELJESEN FEDŐ, ÁTLÁTSZATLAN) */
+#cards-layer {
+  z-index: 3;
+}
+
+.cover-card {
+  position: absolute;
+  background-color: #162033;
+  opacity: 1;
+  border: 1px solid #475569;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  user-select: none;
+}
+
+.cover-card:hover {
+  background-color: #22324f;
+}
+
+.cover-card.shot {
+  display: none;
+}
+
+.card-task {
+  font-weight: bold;
+  color: #ffffff;
+  text-align: center;
+  padding: 0 4px;
+}
+
+/* Felvillanó robbanás */
+#fx-layer {
+  z-index: 5;
+  pointer-events: none;
+}
+
+.boom-box {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: boomFlash 0.75s ease-out forwards;
+}
+
+.boom-box img {
+  max-width: 105%;
+  max-height: 105%;
+  object-fit: contain;
+}
+
+.boom-fallback {
+  width: 65%;
+  height: 65%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fef08a 0%, #f97316 55%, #ef4444 85%, transparent 100%);
+}
+
+@keyframes boomFlash {
+  0% { opacity: 0; transform: scale(0.5); }
+  20% { opacity: 1; transform: scale(1.1); }
+  100% { opacity: 0; transform: scale(1.2); }
+}
+
+/* Győzelem képernyő */
+#victory-screen {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 10;
+  background: rgba(5, 8, 17, 0.88);
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+}
+
+#victory-screen.visible {
+  display: flex;
+}
+
+#victory-screen h2 {
+  margin: 0;
+  font-size: 52px;
+  color: #facc15;
+}
+
+#victory-screen p {
+  margin: 0;
+  font-size: 20px;
+}
+
+.footer-bar {
+  width: 100%;
+  max-width: 1160px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: #94a3b8;
+  padding: 2px 4px;
+}
+
+.credits {
+  text-align: right;
+  color: #cbd5e1;
+}
+
+.credits a {
+  color: #38bdf8;
+  text-decoration: none;
+}
+
+.credits a:hover {
+  text-decoration: underline;
+}
+
+/* Önálló gyakorlás válaszbeíró ablak */
+#solo-modal {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 25;
+  background: rgba(0, 0, 0, 0.72);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+#solo-modal.open {
+  display: flex;
+}
+
+.solo-panel {
+  width: 100%;
+  max-width: 400px;
+  background: #111827;
+  border: 2px solid #38bdf8;
+  border-radius: 14px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.7);
+}
+
+.solo-coord {
+  font-size: 13px;
+  font-weight: bold;
+  color: #94a3b8;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.solo-question {
+  font-size: 36px;
+  font-weight: bold;
+  color: #ffffff;
+  background: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  padding: 10px 24px;
+  width: 100%;
+}
+
+.solo-input {
+  width: 100%;
+  font-size: 30px;
+  font-weight: bold;
+  text-align: center;
+  padding: 10px;
+  border-radius: 10px;
+  border: 2px solid #475569;
+  background: #1e293b;
+  color: #f8fafc;
+  outline: none;
+}
+
+.solo-input:focus {
+  border-color: #38bdf8;
+}
+
+.solo-feedback {
+  min-height: 22px;
+  font-size: 15px;
+  font-weight: bold;
+  color: #f87171;
+}
+
+.solo-actions {
+  display: flex;
+  width: 100%;
+  gap: 10px;
+}
+
+.solo-actions button {
+  flex: 1;
+  padding: 10px;
+  font-size: 15px;
+}
+
+@keyframes shakeBox {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-8px); }
+  40%, 80% { transform: translateX(8px); }
+}
+
+.shake {
+  animation: shakeBox 0.35s ease;
+}
+
+/* Beállítások modális ablak */
+#settings-modal {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 30;
+  background: rgba(0, 0, 0, 0.78);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+#settings-modal.open {
+  display: flex;
+}
+
+.modal-panel {
+  width: 100%;
+  max-width: 600px;
+  background: #111827;
+  border: 1px solid #475569;
+  border-radius: 12px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  max-height: 92vh;
+  overflow-y: auto;
+}
+
+.modal-panel h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.two-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.field label.field-title {
+  font-size: 14px;
+  font-weight: bold;
+  color: #38bdf8;
+}
+
+.fleet-preview {
+  background: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 13px;
+  color: #cbd5e1;
+}
+
+.step-box {
+  background: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.step-box-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: bold;
+  color: #38bdf8;
+}
+
+.step-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #f8fafc;
+  cursor: pointer;
+  padding: 2px 0;
+}
+
+.step-ex {
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+select {
+  background: #1e293b;
+  color: #f8fafc;
+  border: 1px solid #475569;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 14px;
+}
+
+.tables-box {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+
+.tables-box label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  background: #1e293b;
+  border: 1px solid #475569;
+  border-radius: 6px;
+  padding: 6px;
+  color: #f8fafc;
+  font-weight: normal;
+  cursor: pointer;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 6px;
+}
